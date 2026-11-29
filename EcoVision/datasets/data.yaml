@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 7
+names: ['cardboard', 'glass', 'kitchen waste', 'metal', 'paper', 'plastic', 'rubber']
+
+roboflow:
+  workspace: trash-classifier-wahrj
+  project: trashnet-materials
+  version: 3
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/trash-classifier-wahrj/trashnet-materials/dataset/3

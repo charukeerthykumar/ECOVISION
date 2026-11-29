@@ -1,0 +1,13 @@
+ultralytics
+opencv-python
+torch
+torchvision
+numpy
+pillow
+matplotlib
+PyYAML
+fastapi
+uvicorn
+python-multipart
+pytest
+httpx
