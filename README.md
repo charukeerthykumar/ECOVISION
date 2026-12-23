@@ -1,5 +1,6 @@
 ![EcoVision Banner](assets/ecovision-banner.png)
 
+[![EcoVision Python Tests](https://github.com/charukeerthykumar/ECOVISION/actions/workflows/python-app.yml/badge.svg)](https://github.com/charukeerthykumar/ECOVISION/actions/workflows/python-app.yml)
 
 # EcoVision — AI-Powered Smart Waste Classification and Segregation System
 
