@@ -4,6 +4,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[![GitHub Discussions](https://img.shields.io/github/discussions/charukeerthykumar/ECOVISION)](https://github.com/charukeerthykumar/ECOVISION/discussions)
+
 # EcoVision — AI-Powered Smart Waste Classification and Segregation System
 
 **Tagline:** *See Waste. Sort Smart. Save the Planet.*
