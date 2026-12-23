@@ -14,6 +14,12 @@ EcoVision is a full-stack computer vision web application powered by a custom-tr
 
 ---
 
+## 💬 Community & Discussions
+
+Have questions, suggestions, or ideas about EcoVision?
+
+Join the [GitHub Discussions](https://github.com/charukeerthykumar/ECOVISION/discussions) community to ask questions, share feedback, and discuss improvements.
+
 ## 📑 Table of Contents
 
 - [Key Features](#key-features)
