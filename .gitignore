@@ -28,3 +28,24 @@ frontend/node_modules/
 frontend/dist/
 
 *.zip
+
+# Operating system temporary files
+*.tmp
+*.swp
+*.bak
+
+# Python packaging and coverage
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Local database backups
+*.db-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Environment and editor temporary files
+.python-version
+*.orig
