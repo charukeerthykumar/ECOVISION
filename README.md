@@ -431,6 +431,20 @@ The following screenshots showcase the latest EcoVision interface, AI-powered wa
 - Enhance analytics with more detailed waste classification trends and insights.
 - Explore cloud-based deployment for improved accessibility and scalability.
 
+## Contributing
+
+Contributions, issues, and feature requests are welcome!
+
+If you would like to contribute:
+
+1. Fork this repository.
+2. Create a new branch (`git checkout -b feature/your-feature`).
+3. Make your changes.
+4. Commit your changes (`git commit -m "Add your feature"`).
+5. Push to your branch (`git push origin feature/your-feature`).
+6. Open a Pull Request.
+
+Please ensure your changes are tested before submitting a Pull Request.
 
 ## 👩‍💻 Author
 
