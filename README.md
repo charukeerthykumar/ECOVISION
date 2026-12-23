@@ -1,3 +1,6 @@
+![EcoVision Banner](assets/ecovision-banner.png)
+
+
 # EcoVision — AI-Powered Smart Waste Classification and Segregation System
 
 **Tagline:** *See Waste. Sort Smart. Save the Planet.*
