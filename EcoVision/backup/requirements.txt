@@ -1,7 +1,0 @@
-ultralytics
-opencv-python
-torch
-torchvision
-numpy
-matplotlib
-PyYAML

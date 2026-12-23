@@ -1,0 +1,22 @@
+services:
+  ecovision:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ecovision
+    ports:
+      - "8000:8000"
+    environment:
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
+      - ECOVISION_DB_PATH=/app/data/ecovision.db
+      - ECOVISION_MODEL_PATH=/app/models/best.pt
+      - ECOVISION_DEFAULT_CONF=${ECOVISION_DEFAULT_CONF:-0.25}
+      - ECOVISION_DEFAULT_WEBCAM_CONF=${ECOVISION_DEFAULT_WEBCAM_CONF:-0.25}
+      - ECOVISION_DEFAULT_IOU=${ECOVISION_DEFAULT_IOU:-0.70}
+      - ECOVISION_MAX_UPLOAD_MB=${ECOVISION_MAX_UPLOAD_MB:-15}
+    volumes:
+      - ecovision_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ecovision_data:

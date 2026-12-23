@@ -10,7 +10,7 @@ EcoVision is a full-stack computer vision web application powered by a custom-tr
 
 1. **Home Dashboard** — Real-time metrics computed from SQLite detection logs, category statistics, recent scan feed, and quick navigation.
 2. **AI Image Detection** — Drag-and-drop JPG/JPEG/PNG upload (plus built-in sample waste images), adjustable confidence threshold, multi-object YOLOv8 bounding boxes, confidence scores, downloadable annotated output, and automatic segregation guidance.
-3. **Live Webcam AI Detection** — Browser `getUserMedia` live stream paired with non-blocking YOLOv8 frame inference, real-time bounding-box overlay, snapshot capture, optional auto-logging, and local camera probing. *(Original standalone `webcam.py` is preserved intact and backed up in `backup/`.)*
+3. **Live Webcam AI Detection** — Browser `getUserMedia` live stream paired with non-blocking YOLOv8 frame inference, real-time bounding-box overlay, snapshot capture, optional auto-logging, and local camera probing. *(Original standalone `webcam.py` is preserved intact.)*
 4. **Smart Waste Segregation Assistant** — Tailored disposal, recycling, environmental benefit, and handling precaution guides for all 7 trained categories (`cardboard`, `glass`, `kitchen waste`, `metal`, `paper`, `plastic`, `rubber`), with explicit recognition that municipal bin colors vary by location.
 5. **Detection History (SQLite)** — Persistent records with unique detection IDs, category summaries, confidence percentages, dates/times, sources, object counts, search, filters, detail modal, delete/clear confirmations, and CSV export.
 6. **Advanced Analytics Dashboard** — Interactive Recharts pie chart, bar chart, daily trends, weekly stats, source comparison, and category-wise percentage breakdown computed strictly from SQLite records.
@@ -59,12 +59,18 @@ EcoVision/
 │   └── best.pt            # Existing trained YOLOv8n weights
 ├── demo/                  # Sample waste images for testing
 ├── results/               # Training CSV & evaluation plots
-├── datasets/              # Dataset YAML and references
+├── datasets/              # Dataset YAML and recovery instructions
 ├── notebooks/             # Colab training notebook
-├── backup/                # Untouched backup of original webcam.py, README.md, requirements.txt
+├── docs/
+│   └── architecture.md   # Component map and request/data flows
 ├── tests/
-│   └── test_ecovision.py  # Pytest integration suite using real YOLOv8 inference
+│   ├── test_database_unit.py  # Fast SQLite tests (no YOLO runtime)
+│   └── test_ecovision.py      # API/model integration suite using real YOLOv8 inference
 ├── webcam.py              # Original standalone OpenCV webcam script (preserved)
+├── .env.example           # Backend environment configuration template
+├── .dockerignore
+├── Dockerfile             # Multi-stage production container (React build + FastAPI/YOLO)
+├── docker-compose.yml     # Single-command deployment with persistent SQLite volume
 ├── requirements.txt
 ├── run_backend.ps1
 └── run_frontend.ps1
@@ -74,51 +80,62 @@ EcoVision/
 
 ## Installation & Setup (Windows PowerShell)
 
-From the parent workspace directory containing `.venv` and `EcoVision`:
+Run the following commands from inside the `EcoVision` project root directory:
 
-### 1. Install Python Backend Dependencies
+### 1. Create Virtual Environment & Install Backend Dependencies
+
+The training notebook records **Ultralytics 8.4.14**. `requirements.txt` pins this exact release so inference matches the training checkpoint (`models/best.pt`). If you need CUDA GPU acceleration, install the matching PyTorch CUDA wheel before running `pip install -r requirements.txt`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\EcoVision\requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import ultralytics; print('Ultralytics', ultralytics.__version__)"
 ```
+
+> **Note:** On Windows systems where PowerShell blocks script activation (`Activate.ps1`), invoking `.\.venv\Scripts\python.exe` directly avoids changing execution policy. The SQLite database (`data/ecovision.db`) is excluded from Git (`data/*.db`) and is created and initialized automatically on first run.
 
 ### 2. Install Frontend Dependencies
 
 ```powershell
-Set-Location .\EcoVision\frontend
-npm.cmd install
+Set-Location .\frontend
+npm.cmd ci
 npm.cmd run build
-Set-Location ..\..
+Set-Location ..
 ```
+
+*(Use `npm.cmd` if PowerShell blocks `npm.ps1`.)*
 
 ---
 
 ## Running EcoVision (Windows PowerShell)
+
+From the `EcoVision` project root directory:
 
 ### Option A: Development Mode (Recommended — FastAPI + Vite Hot Reload)
 
 **Terminal 1 — Start Backend (Port 8000):**
 
 ```powershell
-.\EcoVision\run_backend.ps1
+.\run_backend.ps1
 ```
-*(Or manually: `.\.venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir .\EcoVision --host 127.0.0.1 --port 8000`)*
+*(Or manually: `.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`)*
 
 **Terminal 2 — Start Frontend (Port 5173):**
 
 ```powershell
-.\EcoVision\run_frontend.ps1
+.\run_frontend.ps1
 ```
-*(Or manually: `Set-Location .\EcoVision\frontend; npm.cmd run dev`)*
+*(Or manually: `Set-Location .\frontend; npm.cmd run dev`)*
 
 Open in browser: **http://localhost:5173**
 
 ### Option B: Single-Server Production Mode (FastAPI serving built React `dist/`)
 
-After running `npm.cmd run build` inside `EcoVision\frontend`:
+After running `npm.cmd run build` inside `frontend/`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir .\EcoVision --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open in browser: **http://127.0.0.1:8000**
@@ -126,34 +143,87 @@ Open in browser: **http://127.0.0.1:8000**
 ### Standalone OpenCV Webcam Script (Original)
 
 ```powershell
-Set-Location .\EcoVision
-..\.venv\Scripts\python.exe webcam.py
+.\.venv\Scripts\python.exe webcam.py
 ```
 
 ---
 
 - **Developer Diagnostics Endpoint**: `GET /api/diagnostics` exposes the resolved `models/best.pt` path, SHA-256 checksum, authoritative `model.names` class mapping, default thresholds (`conf=0.25`, `iou=0.70`), and recent inference telemetry.
 
-## Running Automated Tests
+## Dataset recovery and reproducible evaluation
+
+The training notebook identifies the training archive as `trashnet-materials.v3i.yolov8.zip` (TrashNet Materials, version 3, YOLOv8 format). The archive and labelled `train/`, `valid/`, and `test/` image/label folders are not included in this source package. See [`datasets/README.md`](datasets/README.md) for the source reference, expected folder layout, recovery steps, and evaluation guidance.
+
+The metrics in `results/results.csv` are from the recorded training run. They must not be described as independently reproduced test-set metrics until the original labelled test split is restored and evaluated.
+
+## Automated tests
+
+Run the fast SQLite persistence tests without importing or loading the YOLO model:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest .\EcoVision\tests\test_ecovision.py -v
+.\.venv\Scripts\python.exe -m pytest -v tests/test_database_unit.py
 ```
-## Shortcut to run
 
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir .\EcoVision --host 127.0.0.1 --port 8001
+Run the full API/model integration suite against the real `models/best.pt` checkpoint and demo images (requires `.venv` dependencies installed):
 
-or
+```powershell
+$env:YOLO_CONFIG_DIR = "$env:TEMP\ultralytics"  # optional when AppData is restricted
+.\.venv\Scripts\python.exe -m pytest -v tests/test_ecovision.py
+```
 
-Development Mode (Two VS Code Terminals):
+The integration suite uses the real checkpoint and performs actual inference; it is not a mocked-model test. It verifies model loading, parity between direct `YOLO("models/best.pt")` and `/api/detect/image` + `/api/detect/frame`, upload format/size validation, CSV injection neutralization, date validation, security headers, history/analytics aggregation, and 404/error handling. See [`tests/YOLO_INTEGRATION_TESTS.md`](tests/YOLO_INTEGRATION_TESTS.md) for the Windows runner.
 
-Terminal 1 (Backend):
-powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --app-dir .\EcoVision --host 127.0.0.1 --port 8000
+For the frontend, install dependencies from `frontend/package-lock.json` with `npm.cmd ci`, then run `npm.cmd run build` from the `frontend/` directory.
 
-Terminal 2 (Frontend):
-powershell
-cd .\EcoVision\frontend
-npm.cmd run dev
+See [`docs/architecture.md`](docs/architecture.md) for the system components and request flow.
 
-Open: http://localhost:5173
+## Model Evaluation Discrepancy & Provenance Notes
+
+> **Important:** Do **not** cite `results/results.csv` (`mAP@50 = 98.9%`) as the accuracy of the included `models/best.pt` checkpoint. The two artifacts do not match and appear to come from different training runs.
+
+| Artifact | Precision | Recall | mAP@50 | mAP@50-95 | Status |
+|---|---:|---:|---:|---:|---|
+| **`models/best.pt`** (embedded metadata) | **58.11%** | **47.68%** | **49.23%** | **34.60%** | **Actual included checkpoint** (7 classes, YOLOv8n, Ultralytics `8.4.14`) |
+| `results/results.csv` (epoch 50) | 99.29% | 97.40% | 98.9% | 89.48% | Different training run — **not** the accuracy of `models/best.pt` |
+
+- The **About** page plots validation metrics extracted directly from the loaded `models/best.pt` checkpoint.
+- `GET /api/model/info` explicitly returns `matches_loaded_checkpoint: false` and a `provenance_note` flagging this mismatch.
+- **`demo/` images** are pre-annotated screenshots from an earlier session; upload clean, unannotated photos for best detection accuracy.
+- **Database initialization**: No personal detection database is bundled in this public package. A fresh `data/ecovision.db` is created automatically on first startup or first database operation (`data/*.db` is ignored by Git).
+- **Ultralytics runtime note**: `requirements.txt` pins `ultralytics==8.4.14` to match training. On newer Ultralytics versions (e.g., `8.4.220`), EcoVision preserves Pillow's original `Image.open` prior to importing Ultralytics so corrupt uploads return HTTP `400` cleanly instead of triggering an auto-install attempt for `pi-heif`.
+
+## Deployment (Docker & Environment Variables)
+
+### Option C: Production Container (Docker Compose)
+
+Build and run the single-server container (multi-stage React build served by FastAPI with a persistent SQLite volume):
+
+```powershell
+docker compose up --build -d
+```
+
+Open **http://localhost:8000**. Health check runs against `GET /api/health`.
+
+### Backend environment configuration
+
+Copy `.env.example` to `.env` for local overrides or inject environment variables directly in your host/container. Available variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `CORS_ORIGINS` | *(empty — localhost defaults only)* | Comma-separated exact browser origins (no `*` with credentials) |
+| `ECOVISION_MODEL_PATH` | `./models/best.pt` | Path to trained YOLOv8 weights |
+| `ECOVISION_DB_PATH` | `./data/ecovision.db` | Path to persistent SQLite database |
+| `ECOVISION_DEFAULT_CONF` | `0.25` | Default image confidence threshold (`0.05`–`0.95`) |
+| `ECOVISION_DEFAULT_WEBCAM_CONF` | `0.25` | Default webcam confidence threshold (`0.05`–`0.95`) |
+| `ECOVISION_DEFAULT_IOU` | `0.70` | Default NMS IoU threshold (`0.10`–`0.95`) |
+| `ECOVISION_MAX_UPLOAD_MB` | `15` | Maximum uploaded image size in MB (`1`–`100`) |
+
+Do not commit `.env` or private secrets to the repository.
+
+### Frontend API URL configuration
+
+The frontend defaults to `/api` for same-origin deployments and local Vite
+proxying. When hosting the frontend and backend separately, set
+`frontend/.env` with `VITE_API_BASE_URL=https://your-backend.example.com/api`
+and configure backend CORS to allow the frontend origin. See
+`frontend/README.md` for details. Do not put secrets in `VITE_` variables.
