@@ -6,6 +6,39 @@ EcoVision is a full-stack computer vision web application powered by a custom-tr
 
 ---
 
+## 📑 Table of Contents
+
+- [Key Features](#key-features)
+- [Technology Stack](#️-technology-stack)
+- [Supported Waste Categories](#supported-waste-categories-7-classes)
+- [Project Architecture](#project-architecture)
+- [Installation & Setup](#installation--setup-windows-powershell)
+- [Running EcoVision](#running-ecovision)
+- [Dataset Recovery and Reproducible Evaluation](#dataset-recovery-and-reproducible-evaluation)
+- [Automated Tests](#automated-tests)
+- [Model Evaluation Discrepancy & Provenance Notes](#model-evaluation-discrepancy--provenance-notes)
+- [Deployment](#deployment)
+- [Application Screenshots](#application-screenshots)
+- [Author](#-author)
+
+## 🌟 Project Highlights
+
+- **AI-Powered Detection:** Uses a custom-trained YOLOv8 model to identify and classify waste.
+- **Real-Time Experience:** Supports image uploads and live webcam-based detection.
+- **Seven Waste Categories:** Recognizes cardboard, glass, kitchen waste, metal, paper, plastic, and rubber.
+- **Smart Segregation Guidance:** Provides category-based waste disposal recommendations.
+- **Detection History:** Stores detection records using SQLite.
+- **Interactive Analytics:** Presents waste detection insights through a dashboard.
+
+## 🎯 Project Objectives
+
+- Automate waste identification and classification using computer vision.
+- Reduce manual effort involved in sorting different types of waste.
+- Encourage proper waste segregation through intelligent disposal guidance.
+- Provide an accessible interface for image-based and webcam-based waste detection.
+- Maintain detection records for monitoring and analyzing waste classification activity.
+- Demonstrate how AI and deep learning can contribute to sustainable waste management.
+
 ## Key Features
 
 1. **Home Dashboard** — Real-time metrics computed from SQLite detection logs, category statistics, recent scan feed, and quick navigation.
@@ -17,6 +50,33 @@ EcoVision is a full-stack computer vision web application powered by a custom-tr
 7. **About EcoVision** — Exhibition-ready overview covering problem statement, methodology, YOLOv8n architecture, real `results/results.csv` training progression, evaluation plots, limitations, and future scope.
 
 ---
+
+## 🛠️ Technology Stack
+
+### Frontend
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+
+### Backend
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Uvicorn](https://img.shields.io/badge/Uvicorn-4051B5?style=for-the-badge&logo=gunicorn&logoColor=white)
+
+### AI / Machine Learning & Computer Vision
+![YOLOv8](https://img.shields.io/badge/YOLOv8-111F68?style=for-the-badge&logo=ultralytics&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+
+### Database
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+
+### Development & Deployment Tools
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
 
 ## Supported Waste Categories (7 Classes)
 
@@ -76,6 +136,83 @@ EcoVision/
 └── run_frontend.ps1
 ```
 
+### System Architecture
+
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+
+    B -->|Image Upload / Webcam Frames| C[FastAPI Backend]
+
+    C --> D[YOLOv8 Detection Engine]
+    D --> E[OpenCV Image Processing]
+    E --> F[Detection Results]
+
+    F --> C
+    C -->|Detection Records| G[(SQLite Database)]
+
+    C --> H[Waste Segregation Assistant]
+
+    G -->|History and Analytics Data| C
+
+    C -->|API Responses| B
+    B --> I[Dashboard and Results]
+    B --> J[Detection History]
+    B --> K[Analytics Dashboard]
+    B --> L[Segregation Guidance]
+```
+
+### AI Waste Detection Workflow
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[User Uploads Waste Image]
+    B --> C[Image Validation]
+    C --> D[Image Preprocessing]
+    D --> E[Load Trained YOLOv8 Model]
+    E --> F[Object Detection and Classification]
+    F --> G[Generate Bounding Boxes and Confidence Scores]
+    G --> H[Identify Waste Category]
+    H --> I[Provide Segregation Guidance]
+    I --> J[Save Detection Details in SQLite]
+    J --> K[Display Results on Dashboard]
+    K --> L([End])
+```
+
+### Database Entity Relationship Diagram
+
+EcoVision uses SQLite to persist detection history and individual detected objects.
+
+```mermaid
+erDiagram
+    DETECTIONS ||--o{ DETECTION_ITEMS : contains
+
+    DETECTIONS {
+        INTEGER id PK
+        TEXT detection_uid UK
+        TEXT request_key UK
+        TEXT category
+        TEXT categories_summary
+        REAL confidence
+        TEXT detection_date
+        TEXT detection_time
+        TEXT created_at
+        TEXT source
+        INTEGER object_count
+        INTEGER image_width
+        INTEGER image_height
+        TEXT detections_json
+    }
+
+    DETECTION_ITEMS {
+        INTEGER id PK
+        INTEGER detection_id FK
+        TEXT category
+        INTEGER class_id
+        REAL confidence
+        TEXT bbox_json
+    }
+```
 ---
 
 ## Installation & Setup (Windows PowerShell)
@@ -276,3 +413,29 @@ The following screenshots showcase the latest EcoVision interface, AI-powered wa
 
 **Additional Model Validation Details**
 ![Model Validation Details](screenshots/12-about-model-validation-details.png)
+
+---
+
+## 🚀 Future Enhancements
+
+- Expand the dataset to support more waste categories and improve model generalization.
+- Explore real-time waste segregation using IoT-enabled smart bins.
+- Integrate automated waste collection and segregation mechanisms.
+- Develop a mobile application for waste detection on the go.
+- Enhance analytics with more detailed waste classification trends and insights.
+- Explore cloud-based deployment for improved accessibility and scalability.
+
+
+## 👩‍💻 Author
+
+**Charukeerthy K**  
+Computer Science and Engineering Undergraduate
+
+- **GitHub:** [@charukeerthykumar](https://github.com/charukeerthykumar)
+- **Project:** EcoVision — AI-Powered Smart Waste Classification and Segregation System
+
+Designed and developed EcoVision to demonstrate the application of computer vision and deep learning in intelligent waste identification, classification, and segregation.
+
+---
+
+⭐ If you find this project interesting, consider giving it a star!
