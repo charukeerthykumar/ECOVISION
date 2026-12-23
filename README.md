@@ -227,3 +227,52 @@ proxying. When hosting the frontend and backend separately, set
 `frontend/.env` with `VITE_API_BASE_URL=https://your-backend.example.com/api`
 and configure backend CORS to allow the frontend origin. See
 `frontend/README.md` for details. Do not put secrets in `VITE_` variables.
+
+
+## Application Screenshots
+
+The following screenshots showcase the latest EcoVision interface, AI-powered waste detection, segregation guidance, analytics, and model information.
+
+### 1. Home Dashboard
+![EcoVision Home Dashboard](screenshots/01-home-dashboard.png)
+
+### 2. AI Image Detection
+![AI Image Detection](screenshots/02-ai-image-detection.png)
+
+### 3. Image Detection Results
+
+**Banana Detection**
+![Banana Detection Result](screenshots/03-detection-result-banana.png)
+
+**Cardboard Detection**
+![Cardboard Detection Result](screenshots/04-detection-result-cardboard.png)
+
+### 4. Live Webcam Detection
+![Live Webcam Detection](screenshots/05-live-webcam-detection.png)
+
+### 5. Smart Segregation Assistant
+
+**Segregation Overview**
+![Segregation Assistant Overview](screenshots/06-segregation-assistant-overview.png)
+
+**Segregation Details**
+![Segregation Assistant Details](screenshots/07-segregation-assistant-details.png)
+
+### 6. Detection History
+![EcoVision Detection History](screenshots/08-detection-history.png)
+
+### 7. Analytics Dashboard
+
+**Analytics Overview**
+![Analytics Dashboard Overview](screenshots/09-analytics-overview.png)
+
+**Detailed Analytics**
+![Analytics Dashboard Details](screenshots/10-analytics-details.png)
+
+### 8. About EcoVision
+![About EcoVision](screenshots/11-about-ecovision.png)
+
+### 9. Model Validation
+
+**Additional Model Validation Details**
+![Model Validation Details](screenshots/12-about-model-validation-details.png)
