@@ -2,6 +2,8 @@
 
 [![EcoVision Python Tests](https://github.com/charukeerthykumar/ECOVISION/actions/workflows/python-app.yml/badge.svg)](https://github.com/charukeerthykumar/ECOVISION/actions/workflows/python-app.yml)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 # EcoVision — AI-Powered Smart Waste Classification and Segregation System
 
 **Tagline:** *See Waste. Sort Smart. Save the Planet.*
